@@ -77,6 +77,19 @@
 	#define CONFIG_WIRELESS_EXT
 #endif
 
+/*
+ * Copy a NUL-terminated string into a fixed-size field: always NUL-terminated,
+ * zero-padded to dst_size, and never reads past the end of src.
+ * Works on every kernel (unlike strscpy_pad, which is not available on old
+ * ones) and passes FORTIFY_SOURCE checks.
+ */
+static inline void rtw_str_copy_pad(char *dst, const char *src, size_t dst_size)
+{
+	size_t n = strnlen(src, dst_size - 1);
+	memset(dst, 0, dst_size);
+	memcpy(dst, src, n);
+}
+
 /* Monitor mode */
 #include <net/ieee80211_radiotap.h>
 
