@@ -1,13 +1,4 @@
-## Driver for rtl88x2bu wifi adaptors
-
-Updated driver for rtl88x2bu wifi adaptors based on Realtek's source
-distributed with myriad adapters.
-
-Realtek's 5.6.1.6 source was found bundled with the [Cudy WU1200 AC1200 High
-Gain USB Wi-Fi Adapter](https://amzn.to/351ADVq) and can be downloaded from
-[Cudy's website](http://www.cudytech.com/wu1200_software_download).
-
-## Pending Deprecation
+# Pending Deprecation
 
 A few versions ago (around 6.4 IIRC), rtw88x2bu support has been added to the
 mainline Linux kernel. This repo will be maintained until we either receive a
@@ -22,7 +13,11 @@ driver of this repository the maintainer switched to a new Wifi dongle that is
 supported by the mainline kernel. Therefore, the maintainer will not be able to
 detect subtle issues themself anymore.
 
-## Compatibility
+# Driver for rtl88x2bu wifi adaptors
+
+Updated driver for rtl88x2bu wifi adaptors based on Realtek's source distributed with myriad adapters.
+
+Realtek's 5.6.1.6 source was found bundled with the [Cudy WU1200 AC1200 High Gain USB Wi-Fi Adapter](https://amzn.to/351ADVq) and can be downloaded from [Cudy's website](http://www.cudytech.com/wu1200_software_download).
 
 Build confirmed on:
 
