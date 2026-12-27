@@ -77,6 +77,17 @@
 	#define CONFIG_WIRELESS_EXT
 #endif
 
+#if LINUX_VERSION_CODE >= KERNEL_VERSION(7, 2, 0)
+// With Linux kernel 7.2, strncpy() is removed entirely, so a replacement needs
+// to be providede to avoid build errors. While the Kernel replaces strncpy with
+// memcpy, this was reported to cause Kernel crashes
+// (https://github.com/cilynx/rtl88x2bu/issues/289).
+//
+// This guarded replacement define keeps the source code compatible with older
+// kernels while providing a safe replacement for newer kernels.
+#define strncpy rtw_str_copy_pad
+#endif
+
 /*
  * Copy a NUL-terminated string into a fixed-size field: always NUL-terminated,
  * zero-padded to dst_size, and never reads past the end of src.
