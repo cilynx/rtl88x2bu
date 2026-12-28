@@ -14,6 +14,16 @@ function main() {
     deploy_driver "$VERSION"
 }
 
+
+# Guard: v7.2 fixes broke builds on Linux 6.14 and older (see README, commit 04ed700).
+# Refuse those kernels instead of failing mid-DKMS-build with a cryptic error.
+# For <=6.14 use fc158d1f71b9e5dfcd1fccaf4d28725b65086e3b.
+function kernel_version_at_least_6_15() {
+    local k="$1" maj min
+    maj="${k%%.*}"; min="${k#*.}"; min="${min%%.*}"
+    [[ "$maj" -gt 6 ]] || { [[ "$maj" -eq 6 && "$min" -ge 15 ]]; }
+}
+
 function get_version() {
     sed -En 's/PACKAGE_VERSION="(.*)"/\1/p' dkms.conf
 }
@@ -83,6 +93,11 @@ function deploy_driver() {
     sudo dkms "add" -m rtl88x2bu -v "${VERSION}" || true
     list-kernels |
         while read -r kernel; do
+            [[ -z "$kernel" ]] && continue
+            if ! kernel_version_at_least_6_15 "$kernel"; then
+                echo "Refusing ${kernel}: driver requires Linux >= 6.15 (v7.2 fixes broke <= 6.14). Use fc158d1f71b9e5dfcd1fccaf4d28725b65086e3b for older kernels." >&2
+                exit 1
+            fi
             for action in build install; do
                 sudo dkms "${action}" -m rtl88x2bu -v "${VERSION}" -k "${kernel}"
             done
