@@ -40,8 +40,8 @@ jobs:
           VERSION: ${{ matrix.version }}
         run: |
           set -euo pipefail
-          MAJOR_MINOR=$(echo "$VERSION" | cut -d. -f1,2)
-          wget -nv "https://www.kernel.org/pub/linux/kernel/v${MAJOR_MINOR}/linux-${VERSION}.tar.xz" -O "/tmp/linux-${VERSION}.tar.xz"
+          MAJOR=$(echo "$VERSION" | cut -d. -f1)
+          wget -nv "https://www.kernel.org/pub/linux/kernel/v${MAJOR}.x/linux-${VERSION}.tar.xz" -O "/tmp/linux-${VERSION}.tar.xz"
           tar -xf "/tmp/linux-${VERSION}.tar.xz" -C /tmp
           cd "/tmp/linux-${VERSION}"
           make defconfig
