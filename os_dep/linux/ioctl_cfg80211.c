@@ -1764,7 +1764,9 @@ struct wireless_dev *wdev,
 	int link_id,
 #endif
 	u8 key_index,
-#if (LINUX_VERSION_CODE >= KERNEL_VERSION(2, 6, 37)) || defined(COMPAT_KERNEL_RELEASE)
+#if LINUX_VERSION_CODE >= KERNEL_VERSION(7, 4, 0)
+	enum nl80211_key_type type,
+#elif (LINUX_VERSION_CODE >= KERNEL_VERSION(2, 6, 37)) || defined(COMPAT_KERNEL_RELEASE)
 	bool pairwise,
 #endif
 	const u8 *mac_addr, struct key_params *params)
@@ -1775,6 +1777,9 @@ struct wireless_dev *wdev,
 	int ret = 0;
     #if (LINUX_VERSION_CODE >= KERNEL_VERSION(7, 1, 0))
     struct net_device *ndev = wdev->netdev;
+    #endif
+    #if (LINUX_VERSION_CODE >= KERNEL_VERSION(7, 4, 0))
+    bool pairwise = type == NL80211_KEYTYPE_PAIRWISE;
     #endif
 	_adapter *padapter = (_adapter *)rtw_netdev_priv(ndev);
 	struct wireless_dev *rtw_wdev = padapter->rtw_wdev;
@@ -1919,7 +1924,9 @@ struct wireless_dev *wdev,
 	int link_id,
 #endif
 	u8 keyid,
-#if (LINUX_VERSION_CODE >= KERNEL_VERSION(2, 6, 37)) || defined(COMPAT_KERNEL_RELEASE)
+#if LINUX_VERSION_CODE >= KERNEL_VERSION(7, 4, 0)
+	enum nl80211_key_type type,
+#elif (LINUX_VERSION_CODE >= KERNEL_VERSION(2, 6, 37)) || defined(COMPAT_KERNEL_RELEASE)
 	bool pairwise,
 #endif
 	const u8 *mac_addr, void *cookie,
@@ -1939,6 +1946,9 @@ struct wireless_dev *wdev,
 
     #if (LINUX_VERSION_CODE >= KERNEL_VERSION(7, 1, 0))
     struct net_device *ndev = wdev->netdev;
+    #endif
+    #if (LINUX_VERSION_CODE >= KERNEL_VERSION(7, 4, 0))
+    bool pairwise = type == NL80211_KEYTYPE_PAIRWISE;
     #endif
 	_adapter *adapter = (_adapter *)rtw_netdev_priv(ndev);
 	struct security_priv *sec = &adapter->securitypriv;
@@ -2094,14 +2104,20 @@ struct wireless_dev *wdev,
 #if (LINUX_VERSION_CODE >= KERNEL_VERSION(6, 1, 0))
 	int link_id,
 #endif
-#if (LINUX_VERSION_CODE >= KERNEL_VERSION(2, 6, 37)) || defined(COMPAT_KERNEL_RELEASE)
-				u8 key_index, bool pairwise, const u8 *mac_addr)
-#else	/* (LINUX_VERSION_CODE >= KERNEL_VERSION(2, 6, 37)) */
-				u8 key_index, const u8 *mac_addr)
-#endif /* (LINUX_VERSION_CODE >= KERNEL_VERSION(2, 6, 37)) */
+u8 key_index,
+#if LINUX_VERSION_CODE >= KERNEL_VERSION(7, 4, 0)
+	enum nl80211_key_type type,
+#elif (LINUX_VERSION_CODE >= KERNEL_VERSION(2, 6, 37)) || defined(COMPAT_KERNEL_RELEASE)
+	bool pairwise
+#endif
+const u8 *mac_addr
+)
 {
     #if (LINUX_VERSION_CODE >= KERNEL_VERSION(7, 1, 0))
     struct net_device *ndev = wdev->netdev;
+    #endif
+    #if (LINUX_VERSION_CODE >= KERNEL_VERSION(7, 4, 0))
+    bool pairwise = type == NL80211_KEYTYPE_PAIRWISE;
     #endif
 	_adapter *padapter = (_adapter *)rtw_netdev_priv(ndev);
 	struct security_priv *psecuritypriv = &padapter->securitypriv;
