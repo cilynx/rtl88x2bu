@@ -28,17 +28,26 @@ Build confirmed on:
 - Linux version `6.1.*` to `6.12.*` (self-compiled) on Debian and Ubuntu 22.04
 - Linux version `6.10.3` to `6.13.10` on Debian Trixie
 - Linux version `6.17.0` - `7.4` on Cachy OS (`make CC=clang LD=ld.lld -j16`)
-
-As of lately the maintainer experienced issues with the driver on Debian
-Testing, covering several Linux Kernel versions. More details can be found in
-[issue 280](https://github.com/cilynx/rtl88x2bu/issues/280). Any suggestions on
-how to troubleshoot or fix this are welcome there too.
-
-**NOTE:** The fixes for Linux v7.2 broke compatibility with Linux v6.14 and
-older. The scope of the fixes was so big that it was decided not to use the
-conditional code inclusion technique for this case. If you need to use the
-driver on Linux v6.14 or older, please use the an older version of the driver
-(e.g. fc158d1f71b9e5dfcd1fccaf4d28725b65086e3b).
+- All latest stable releases of Linux since v6.7, using GCC 13 on Debian
+  Bookworm in a Docker container:
+  - v6.7.12
+  - v6.8.12
+  - v6.9.12
+  - v6.10.14
+  - v6.11.11
+  - v6.12.124
+  - v6.13.12
+  - v6.14.11
+  - v6.15.11
+  - v6.16.12
+  - v6.17.13
+  - v6.18.71
+  - v6.19.14
+  - v7.0.14
+  - v7.1.13
+  - v7.2.15
+  - v7.3.11
+  - v7.4
 
 ## Using and Installing the Driver
 
