@@ -1,51 +1,56 @@
 name: Build
 
-on: [pull_request]
+on:
+  push:
+    branches: [main]
+  pull_request:
 
 jobs:
-
-  commontasks:
+  matrix:
     runs-on: ubuntu-latest
     outputs:
-      matrix: ${{ steps.set-matrix.outputs.matrix }}
+      versions: ${{ steps.set-matrix.outputs.versions }}
     steps:
-    - uses: actions/checkout@v2
-    - name: Avoid 0x0BDA
-      #Find devices that not use 0x0BDA instead of const USB_VENDOR_ID_REALTEK
-      run: grep -c -i "0x0BDA" os_dep/linux/usb_intf.c | grep -w 1
-    - name: Find duplicates
-      #Find devices that not use 0x0BDA instead of const USB_VENDOR_ID_REALTEK
-      run: grep -i "{USB_DEVICE(" os_dep/linux/usb_intf.c | cut -d ')' -f1 | sort | uniq -cd | wc -c | grep -w 0
-    - name: Get kernel matrix
-      id: set-matrix
-      run: |
-        JSON=$(curl -s https://www.kernel.org/releases.json)
-        VERSIONSARRAY=$(echo $JSON | jq -c '[.releases[] | {version: .version, moniker: .moniker} | select(.moniker != "linux-next") | .version]')
-        echo ::set-output name=matrix::${VERSIONSARRAY}
+      - uses: actions/checkout@v4
+      - name: Avoid 0x0BDA
+        run: grep -c -i "0x0BDA" os_dep/linux/usb_intf.c | grep -w 1
+      - name: Find duplicates
+        run: grep -i "{USB_DEVICE(" os_dep/linux/usb_intf.c | cut -d ')' -f1 | sort | uniq -cd | wc -c | grep -w 0
+      - name: Bounded kernel matrix from kernel.org
+        id: set-matrix
+        run: |
+          # Bounded: latest stable + latest 6.12 LTS only (not every longterm release).
+          VERSIONS=$(curl -s https://www.kernel.org/releases.json | jq -c '[.releases[] | select(.moniker == "stable" or (.moniker == "longterm" and (.version | split(".")[0:2] | join(".") == "6.12"))) | .version] | unique')
+          echo "versions=${VERSIONS}" >> "$GITHUB_OUTPUT"
+          echo "Matrix: ${VERSIONS}"
 
   build:
-    needs: commontasks
+    needs: matrix
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
-      matrix: 
-        version: ${{fromJson(needs.commontasks.outputs.matrix)}}
-        #version: [4.9.248, 4.4.248]
+      matrix:
+        version: ${{ fromJson(needs.matrix.outputs.versions) }}
     steps:
-    - name: install deb packages
-      env: 
-        VERSION: ${{matrix.version }}
-      run: |
-        KERNEL_URL=https://kernel.ubuntu.com/~kernel-ppa/mainline/
-        KERNEL_URL_DETAILS=$(wget --quiet -O - ${KERNEL_URL}v${VERSION}/ | grep -A8 "Build for amd64\|Test amd64")
-        ALL_DEB=$(echo "$KERNEL_URL_DETAILS" |  grep -m1 'all.deb' | cut -d '"' -f 2)
-        AMD64_DEB=$(echo "$KERNEL_URL_DETAILS" | grep -m1 "amd64.deb" | cut -d '"' -f 2)
-        [  -z "$ALL_DEB" ] && exit 1
-        [  -z "$AMD64_DEB" ] && exit 2
-        wget -nv ${KERNEL_URL}v${VERSION}/$AMD64_DEB
-        wget -nv ${KERNEL_URL}v${VERSION}/$ALL_DEB
-        sudo dpkg --force-all -i *.deb
-        echo "KVER=$(echo $ALL_DEB | cut -d '_' -f 2 | rev | cut -c14- | rev)-generic" >> $GITHUB_ENV
-    - uses: actions/checkout@v2
-    - name: build
-      run: make KVER=$KVER
+      - uses: actions/checkout@v4
+      - name: Install build dependencies
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends build-essential bc flex bison libssl-dev libelf-dev ccache
+      - name: Prepare kernel tree from kernel.org
+        env:
+          VERSION: ${{ matrix.version }}
+        run: |
+          set -euo pipefail
+          MAJOR=$(echo "$VERSION" | cut -d. -f1)
+          wget -nv "https://www.kernel.org/pub/linux/kernel/v${MAJOR}.x/linux-${VERSION}.tar.xz" -O "/tmp/linux-${VERSION}.tar.xz"
+          tar -xf "/tmp/linux-${VERSION}.tar.xz" -C /tmp
+          cd "/tmp/linux-${VERSION}"
+          make defconfig
+          make -j"$(nproc)" modules_prepare
+      - name: Build driver
+        env:
+          VERSION: ${{ matrix.version }}
+        run: make -j"$(nproc)" KBASE="/tmp/linux-${VERSION}" KVER="${VERSION}" W=1 2>&1 | tee "/tmp/build-${VERSION}.log"
+      - name: Check module produced
+        env:
+          VERSION: ${{ matrix.version }}
+        run: test -s 88x2bu.ko && modinfo 88x2bu.ko | head -20
