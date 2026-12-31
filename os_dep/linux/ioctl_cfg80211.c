@@ -2108,7 +2108,7 @@ u8 key_index,
 #if LINUX_VERSION_CODE >= KERNEL_VERSION(7, 4, 0)
 	enum nl80211_key_type type,
 #elif (LINUX_VERSION_CODE >= KERNEL_VERSION(2, 6, 37)) || defined(COMPAT_KERNEL_RELEASE)
-	bool pairwise
+	bool pairwise,
 #endif
 const u8 *mac_addr
 )
